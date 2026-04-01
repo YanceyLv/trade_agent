@@ -1,25 +1,26 @@
-import ccxt
-import pandas as pd
+# main.py
 
-proxy = {
-    "http": "http://127.0.0.1:7890",
-    "https": "http://127.0.0.1:7890",
-}
+from exchange.binance import create_exchange
+from data.market import get_high_volume_symbols
+from scanner.scanner import scan_symbols
+from config import TIMEFRAME, KLINE_LIMIT, VOLUME_THRESHOLD
 
-exchange = ccxt.binance({
-    "enableRateLimit": True,
-    "proxies": proxy,
-    "options": {
-        "defaultType": "future",  # 👈 关键
-    },
-})
 
-ohlcv = exchange.fetch_ohlcv("ETH/USDT", timeframe="15m", limit=20)
+def main():
+    exchange = create_exchange()
 
-df = pd.DataFrame(ohlcv, columns=[
-    "timestamp", "open", "high", "low", "close", "volume"
-])
+    symbols = get_high_volume_symbols(VOLUME_THRESHOLD)
 
-df["timestamp"] = pd.to_datetime(df["timestamp"], unit="ms")
+    results = scan_symbols(exchange, symbols, TIMEFRAME, KLINE_LIMIT)
 
-print(df.tail(5))
+    print("\n=== 最终信号 ===")
+
+    if not results:
+        print("⚠️ 没有信号")
+    else:
+        for r in results:
+            print(r)
+
+
+if __name__ == "__main__":
+    main()
