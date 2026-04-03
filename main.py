@@ -3,7 +3,7 @@
 from backend.core.data.market import get_high_volume_symbols
 from backend.core.exchange.binance import create_exchange
 from backend.core.scanner.scanner import scan_symbols
-from config import KLINE_LIMIT, TIMEFRAME, VOLUME_THRESHOLD
+from backend.config import KLINE_LIMIT, TIMEFRAME, VOLUME_THRESHOLD
 
 
 def main():

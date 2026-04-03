@@ -1,9 +1,14 @@
 import { startTransition, useEffect, useState } from "react";
+import { ConsoleLayout } from "./components/ConsoleLayout";
 import { ControlPanel, type ScanFormState } from "./components/ControlPanel";
 import { LatestScanPanel } from "./components/LatestScanPanel";
+import { ReviewSyncDebugPanel } from "./components/ReviewSyncDebugPanel";
 import { SignalTable } from "./components/SignalTable";
+import { StrategyStudioPlaceholder } from "./components/StrategyStudioPlaceholder";
 import { fetchLatestSignals, fetchStrategies, runScan } from "./lib/api";
 import type { ScanResponse, StrategyInfo } from "./types";
+
+type WorkspaceView = "review" | "signals" | "strategy";
 
 const defaultForm: ScanFormState = {
   strategy: "ema_rsi_atr",
@@ -13,7 +18,53 @@ const defaultForm: ScanFormState = {
   kline_limit: 100,
 };
 
+const navigationItems: Array<{
+  id: WorkspaceView;
+  label: string;
+}> = [
+  { id: "review", label: "交易复盘" },
+  { id: "signals", label: "信号检测" },
+  { id: "strategy", label: "策略生成" },
+];
+
+function SignalDetectionWorkspace(props: {
+  strategies: StrategyInfo[];
+  form: ScanFormState;
+  latestResult: ScanResponse | null;
+  activeResult: ScanResponse | null;
+  loading: boolean;
+  onChange: (field: keyof ScanFormState, value: string | number) => void;
+  onSubmit: () => void;
+}) {
+  return (
+    <div className="workspace-stack">
+      <div className="workspace-grid">
+        <div className="workspace-main">
+          <ControlPanel
+            strategies={props.strategies}
+            form={props.form}
+            loading={props.loading}
+            onChange={props.onChange}
+            onSubmit={props.onSubmit}
+          />
+          <SignalTable result={props.activeResult} />
+        </div>
+        <LatestScanPanel latest={props.latestResult} />
+      </div>
+    </div>
+  );
+}
+
+function ReviewWorkspace() {
+  return (
+    <div className="workspace-stack">
+      <ReviewSyncDebugPanel />
+    </div>
+  );
+}
+
 export default function App() {
+  const [activeView, setActiveView] = useState<WorkspaceView>("review");
   const [strategies, setStrategies] = useState<StrategyInfo[]>([]);
   const [form, setForm] = useState<ScanFormState>(defaultForm);
   const [latestResult, setLatestResult] = useState<ScanResponse | null>(null);
@@ -57,6 +108,10 @@ export default function App() {
     }));
   }
 
+  function handleSelectView(view: string) {
+    setActiveView(view as WorkspaceView);
+  }
+
   async function handleSubmit() {
     setLoading(true);
     setError(null);
@@ -77,35 +132,33 @@ export default function App() {
     }
   }
 
+  let content = <ReviewWorkspace />;
+  if (activeView === "signals") {
+    content = (
+      <SignalDetectionWorkspace
+        strategies={strategies}
+        form={form}
+        latestResult={latestResult}
+        activeResult={activeResult}
+        loading={loading}
+        onChange={handleChange}
+        onSubmit={handleSubmit}
+      />
+    );
+  } else if (activeView === "strategy") {
+    content = <StrategyStudioPlaceholder />;
+  }
+
   return (
-    <div className="app-shell">
-      <header className="hero">
-        <div>
-          <p className="eyebrow">Trade Agent</p>
-          <h1>策略扫描控制台</h1>
-        </div>
-        <p className="hero-copy">
-          保留现有 Python 扫描链路，在此基础上接入 API 服务和前端操作台，
-          先完成手动扫描与结果展示，再继续扩展调度能力。
-        </p>
-      </header>
-
-      {error ? <div className="error-banner">{error}</div> : null}
-
-      <main className="workspace">
-        <div className="workspace-main">
-          <ControlPanel
-            strategies={strategies}
-            form={form}
-            loading={loading}
-            onChange={handleChange}
-            onSubmit={handleSubmit}
-          />
-          <SignalTable result={activeResult} />
-        </div>
-
-        <LatestScanPanel latest={latestResult} />
-      </main>
-    </div>
+    <ConsoleLayout
+      systemName="交易中枢"
+      systemTagline="Trade Nexus"
+      navigationItems={navigationItems}
+      activeView={activeView}
+      onSelect={handleSelectView}
+      error={error}
+    >
+      {content}
+    </ConsoleLayout>
   );
 }

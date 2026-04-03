@@ -46,9 +46,9 @@ export function LatestScanPanel({ latest }: LatestScanPanelProps) {
 
       <div className="schedule-placeholder">
         <p className="eyebrow">Scheduler</p>
-        <h3>定时任务预留</h3>
+        <h3>调度能力预留</h3>
         <p>
-          下一阶段将在这里接入定时触发、运行历史和任务开关，当前先保留结构。
+          后续可以在这里接入定时触发、运行历史和任务开关。当前阶段先聚焦手动检测链路。
         </p>
       </div>
     </aside>

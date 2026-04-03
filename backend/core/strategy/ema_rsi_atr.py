@@ -1,4 +1,4 @@
-from config import RESONANCE_TIMEFRAMES
+from backend.config import RESONANCE_TIMEFRAMES
 from backend.core.data.market import fetch_ohlcv
 from backend.core.strategy.base import BaseStrategy
 from backend.core.strategy.filter import precheck_filter

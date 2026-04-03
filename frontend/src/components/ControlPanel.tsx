@@ -31,7 +31,7 @@ export function ControlPanel({
         <p className="eyebrow">Manual Scan</p>
         <h2>策略与扫描参数</h2>
         <p className="section-copy">
-          先完成手动扫描链路，定时任务将在下一阶段接入。
+          当前先保留手动扫描工作流，定时任务和更复杂的自动化会在后续阶段接入。
         </p>
       </div>
 
@@ -112,7 +112,7 @@ export function ControlPanel({
           {loading ? "扫描中..." : "开始扫描"}
         </button>
         <p className="action-hint">
-          结果会展示最近一次扫描返回的有效交易信号。
+          扫描完成后，这里会更新当前批次的有效信号以及最近一次快照摘要。
         </p>
       </div>
     </section>

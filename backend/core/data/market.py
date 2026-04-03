@@ -2,7 +2,7 @@
 
 import pandas as pd
 import requests
-from config import PROXY
+from backend.config import PROXY
 
 
 def fetch_ohlcv(exchange, symbol: str, timeframe: str, limit: int) -> pd.DataFrame:

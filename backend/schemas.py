@@ -2,7 +2,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from config import (
+from backend.config import (
     ACTIVE_STRATEGY,
     KLINE_LIMIT,
     RESONANCE_TIMEFRAMES,
@@ -57,3 +57,79 @@ class ScanResponse(BaseModel):
 class LatestSignalsResponse(BaseModel):
     has_data: bool
     latest: ScanResponse | None
+
+
+class ReviewTradeResponse(BaseModel):
+    trade_id: str
+    symbol: str
+    position_side: str
+    open_time: str
+    close_time: str
+    duration_seconds: int
+    closed_qty: float
+    open_avg_price: float
+    close_avg_price: float
+    realized_pnl: float
+    total_fee: float
+    net_pnl: float
+    fills_count: int
+
+
+class ReviewTradesResponse(BaseModel):
+    days: int
+    symbol: str | None
+    position_side: str | None
+    count: int
+    trades: list[ReviewTradeResponse]
+
+
+class ReviewTradeLegResponse(BaseModel):
+    leg_id: str
+    completed_trade_id: str
+    symbol: str
+    position_side: str
+    action_type: str
+    executed_at: str
+    qty: float
+    avg_price: float
+    realized_pnl: float
+    total_fee: float
+    sequence: int
+    fills_count: int
+
+
+class ReviewTradeLegsResponse(BaseModel):
+    completed_trade_id: str
+    count: int
+    legs: list[ReviewTradeLegResponse]
+
+
+class ReviewSyncStartRequest(BaseModel):
+    batch_size: int = Field(default=20, ge=1, le=500)
+
+
+class ReviewSyncStartResponse(BaseModel):
+    task_id: str
+    status: str
+    message: str
+    batch_size: int
+    started_at: str | None
+    finished_at: str | None
+
+
+class ReviewSyncTaskResponse(BaseModel):
+    task_id: str
+    status: str
+    batch_size: int
+    total_batches: int
+    processed_batches: int
+    total_symbols: int
+    processed_symbols: int
+    total_fills: int
+    inserted_trade_fills_count: int
+    inserted_completed_trades_count: int
+    inserted_trade_legs_count: int
+    inserted_trade_leg_fills_count: int
+    message: str
+    started_at: str | None
+    finished_at: str | None

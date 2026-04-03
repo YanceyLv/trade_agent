@@ -1,5 +1,10 @@
 import type {
   LatestSignalsResponse,
+  ReviewSyncStartRequest,
+  ReviewSyncStartResponse,
+  ReviewSyncTaskResponse,
+  ReviewTradeLegsResponse,
+  ReviewTradesResponse,
   ScanRequest,
   ScanResponse,
   StrategiesResponse,
@@ -38,4 +43,46 @@ export function runScan(payload: ScanRequest) {
     method: "POST",
     body: JSON.stringify(payload),
   });
+}
+
+export function fetchReviewTrades(params?: {
+  days?: number;
+  symbol?: string | null;
+  position_side?: string | null;
+}) {
+  const search = new URLSearchParams();
+
+  if (params?.days != null) {
+    search.set("days", String(params.days));
+  }
+
+  if (params?.symbol) {
+    search.set("symbol", params.symbol);
+  }
+
+  if (params?.position_side) {
+    search.set("position_side", params.position_side);
+  }
+
+  const query = search.toString();
+  return request<ReviewTradesResponse>(
+    `/review/trades${query ? `?${query}` : ""}`,
+  );
+}
+
+export function fetchReviewTradeLegs(completedTradeId: string) {
+  return request<ReviewTradeLegsResponse>(
+    `/review/trades/${encodeURIComponent(completedTradeId)}/legs`,
+  );
+}
+
+export function startReviewSync(payload: ReviewSyncStartRequest) {
+  return request<ReviewSyncStartResponse>("/review/sync/start", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export function fetchReviewSyncTask(taskId: string) {
+  return request<ReviewSyncTaskResponse>(`/review/sync/${taskId}`);
 }

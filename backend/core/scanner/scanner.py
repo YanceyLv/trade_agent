@@ -1,7 +1,7 @@
 # scanner/scanner.py
 
 import time
-from config import ACTIVE_STRATEGY, SLEEP_INTERVAL
+from backend.config import ACTIVE_STRATEGY, SLEEP_INTERVAL
 from backend.core.strategy.registry import get_strategy
 
 
